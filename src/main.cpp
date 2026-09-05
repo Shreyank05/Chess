@@ -108,8 +108,18 @@ else
     for(int i=0;i<32;i++)
     {
         if(piece[i].row==row && piece[i].col==col && piece[i].alive==true)
+        {
+        if(piece[i].colour==piece[selected].colour)
+        {
+          selected=-1;
+    
+        }
+        else
         piece[i].alive=false;
     }
+}
+if(selected!=-1)
+{
     piece[selected].row = row;
     piece[selected].col = col;
     if(piece[selected].colour=='w')
@@ -117,6 +127,7 @@ else
     else 
     flag='w';
     selected = -1;
+}
 }
 }
 
