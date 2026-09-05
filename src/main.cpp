@@ -107,11 +107,8 @@ else
 {
     for(int i=0;i<32;i++)
     {
-        if(piece[i].row==row && piece[i].col==col && piece[i].alive==true )
-    {   if(piece[i].colour==piece[selected].colour)
-        break;
+        if(piece[i].row==row && piece[i].col==col && piece[i].alive==true)
         piece[i].alive=false;
-
     }
     piece[selected].row = row;
     piece[selected].col = col;
