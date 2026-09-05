@@ -1,9 +1,9 @@
 #include<raylib.h>
-enum piecetype
-{
-    pawn,horse,bishop,king,queen,rook
 
-};
+
+
+
+
 
  class Piece 
     {
@@ -181,4 +181,7 @@ EndDrawing();
  CloseWindow();
  return 0;
 
+
+
+ fff
 }
