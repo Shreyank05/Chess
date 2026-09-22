@@ -33,6 +33,8 @@ bool CanCapture(Piece &prey,Piece &pred)
                   else
                   return false;  
                 }
+    
+    
     default : return true;
   }  
 }
@@ -69,6 +71,20 @@ bool IsLegal(Piece &p,int row,int col)
                         return false;
                        } 
                     }
+        case horse:
+                    {
+                    if( (row==p.row+1 && col==p.col+2) || 
+                        (row==p.row+1 && col==p.col-2) ||
+                        (row==p.row+2 && col==p.col+1) ||
+                        (row==p.row+2 && col==p.col-1) ||
+                        (row==p.row-1 && col==p.col+2) || 
+                        (row==p.row-1 && col==p.col-2) ||
+                        (row==p.row-2 && col==p.col+1) ||
+                        (row==p.row-2 && col==p.col-1)
+                    )
+                    return true;
+                    return false;
+                }
         default : return true;
     }
 }
@@ -169,12 +185,24 @@ else
     
         }
         else
+        if(piece[selected].type==pawn)
+        {
         if(CanCapture(piece[i],piece[selected])==true)
         {piece[i].alive=false;
             capture=true;
         }
         else
         selected=-1;
+        }
+        else
+        if(IsLegal(piece[selected],piece[i].row,piece[i].col)==true)
+        {piece[i].alive=false;
+            capture=true;
+        }
+        else
+        selected=-1;
+        
+
     }
 }
 //moving
