@@ -14,6 +14,28 @@ enum piecetype
      bool alive;
      char colour;
      };
+
+bool CanCapture(Piece &prey,Piece &pred)
+{
+  switch(pred.type)
+  {             
+
+    case pawn : if(pred.colour=='w')
+                { if( (prey.row==pred.row-1 && prey.col==pred.col+1) || (prey.row==pred.row-1 && prey.col==pred.col-1))
+                  return true;
+                  else
+                  return false;
+                }
+                else
+                {
+                  if( (prey.row==pred.row+1 && prey.col==pred.col+1) || (prey.row==pred.row+1 && prey.col==pred.col-1))
+                  return true;
+                  else
+                  return false;  
+                }
+    default : return true;
+  }  
+}
      
      
 int main()
@@ -104,7 +126,7 @@ if(selected==-1)
     
 }
 else
-{
+{//capturing conditions
     for(int i=0;i<32;i++)
     {
         if(piece[i].row==row && piece[i].col==col && piece[i].alive==true)
@@ -115,9 +137,14 @@ else
     
         }
         else
-        piece[i].alive=false;
+        if(CanCapture(piece[i],piece[selected])==true)
+        {piece[i].alive=false;
+        }
+        else
+        selected=-1;
     }
 }
+//moving
 if(selected!=-1)
 {
     piece[selected].row = row;
