@@ -36,6 +36,42 @@ bool CanCapture(Piece &prey,Piece &pred)
     default : return true;
   }  
 }
+
+bool IsLegal(Piece &p,int row,int col)
+{
+    switch(p.type)
+    {
+        case pawn : {
+                       if(p.colour=='w')
+                       {
+                        if(p.row==6)
+                        {
+                            if(row==p.row-2 && col==p.col|| row==p.row-1 && col==p.col)
+                            return true;
+                            return false;
+                        }
+                        else
+                        if(row==p.row-1 && col==p.col)
+                        return true;
+                        return false;
+                       } 
+                       else
+                       {
+                        if(p.row==1)
+                        {
+                            if(row==p.row+2 && p.col || row==p.row+1 && p.col)
+                            return true;
+                            return false;
+                        }
+                        else
+                        if(row==p.row+1 && p.col)
+                        return true;
+                        return false;
+                       } 
+                    }
+        default : return true;
+    }
+}
      
      
 int main()
@@ -43,7 +79,7 @@ int main()
 {int x,y; 
     int margin=80;
     int tile=180;
-
+    
 
     Piece piece[32];
     for(int i=0;i<8;i++)
@@ -105,7 +141,7 @@ Texture2D br = LoadTexture("resources/br.png");
 
 //updating positions
 
-
+bool capture=false;
 if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
 {
 Vector2 pos=GetMousePosition();
@@ -139,6 +175,7 @@ else
         else
         if(CanCapture(piece[i],piece[selected])==true)
         {piece[i].alive=false;
+            capture=true;
         }
         else
         selected=-1;
@@ -146,13 +183,16 @@ else
 }
 //moving
 if(selected!=-1)
-{
-    piece[selected].row = row;
-    piece[selected].col = col;
-    if(piece[selected].colour=='w')
-    flag='b';
-    else 
-    flag='w';
+{  
+    if(IsLegal(piece[selected],row,col)==true || capture==true)
+    {
+        piece[selected].row = row;
+        piece[selected].col = col;
+        if(piece[selected].colour=='w')
+        flag='b';
+        else 
+        flag='w';
+    }
     selected = -1;
 }
 }
