@@ -1,4 +1,6 @@
 #include<raylib.h>
+#include<algorithm>
+using namespace std;
 enum piecetype
 {
     pawn,horse,bishop,king,queen,rook
@@ -39,7 +41,7 @@ bool CanCapture(Piece &prey,Piece &pred)
   }  
 }
 
-bool IsLegal(Piece &p,int row,int col)
+bool IsLegal(Piece &p,int row,int col,Piece piece[])
 {
     switch(p.type)
     {
@@ -85,7 +87,120 @@ bool IsLegal(Piece &p,int row,int col)
                     return true;
                     return false;
                 }
+     case rook:    {
+                    if(p.col==col)
+                    {
+                    
+                    for(int i=min(p.row,row)+1;i<max(p.row,row);i++)
+                        for(int j=0;j<32;j++)
+                        {
+                            if(piece[j].row==i && piece[j].col==col)
+                            return false;
+                        }
+
+                      return true;  
+                    }
+                else
+                   if(p.row==row)
+                   {
+                    
+                    for(int i=min(p.col,col)+1;i<max(p.col,col);i++)
+                        for(int j=0;j<32;j++)
+                        {
+                            if(piece[j].col==i && piece[j].row==row)
+                            return false;
+                        }
+
+                      return true;  
+                    }
+                    return false;
+                }
+    
+        case bishop: {
+                     int rdistance=abs(row-p.row);
+                     int cdistance=abs(col-p.col);
+                     
+                     if(rdistance==cdistance)
+                     {
+                        int rowinc=row-p.row>0 ? 1 : -1;
+                        int colinc=col-p.col>0 ? 1 :-1;
+
+                        int r=p.row+rowinc;
+                        int c=p.col+colinc;
+                while(r!=row && c!=col)
+                    {
+                        for(int j=0;j<32;j++)
+                    {
+                        if(piece[j].row==r && piece[j].col==c)
+                        return false; 
+                    }
+                    r=r+rowinc;
+                    c=c+colinc;
+                     }
+                     return true;
+                    }
+                   return false;
+                    }  
+        case queen ://rook    
+                    
+                    if(p.col==col)
+                    {
+                    
+                    for(int i=min(p.row,row)+1;i<max(p.row,row);i++)
+                        for(int j=0;j<32;j++)
+                        {
+                            if(piece[j].row==i && piece[j].col==col)
+                            return false;
+                        }
+
+                      return true;  
+                    }
+                else
+                   if(p.row==row)
+                   {
+                    
+                    for(int i=min(p.col,col)+1;i<max(p.col,col);i++)
+                        for(int j=0;j<32;j++)
+                        {
+                            if(piece[j].col==i && piece[j].row==row)
+                            return false;
+                        }
+
+                      return true;  
+                    }
+                
+                else
+                //bishop
+                {
+                     int rdistance=abs(row-p.row);
+                     int cdistance=abs(col-p.col);
+                     
+                     if(rdistance==cdistance)
+                     {
+                        int rowinc=row-p.row>0 ? 1 : -1;
+                        int colinc=col-p.col>0 ? 1 :-1;
+
+                        int r=p.row+rowinc;
+                        int c=p.col+colinc;
+                while(r!=row && c!=col)
+                    {
+                        for(int j=0;j<32;j++)
+                    {
+                        if(piece[j].row==r && piece[j].col==c)
+                        return false; 
+                    }
+                    r=r+rowinc;
+                    c=c+colinc;
+                     }
+                     return true;
+                    }
+                   return false;
+                    } 
+
+    
+
         default : return true;
+            
     }
 }
      
@@ -195,7 +310,7 @@ else
         selected=-1;
         }
         else
-        if(IsLegal(piece[selected],piece[i].row,piece[i].col)==true)
+        if(IsLegal(piece[selected],piece[i].row,piece[i].col,piece)==true)
         {piece[i].alive=false;
             capture=true;
         }
@@ -208,7 +323,7 @@ else
 //moving
 if(selected!=-1)
 {  
-    if(IsLegal(piece[selected],row,col)==true || capture==true)
+    if(IsLegal(piece[selected],row,col,piece)==true || capture==true)
     {
         piece[selected].row = row;
         piece[selected].col = col;
