@@ -59,12 +59,12 @@ bool IsLegal(Piece &p,int row,int col)
                        {
                         if(p.row==1)
                         {
-                            if(row==p.row+2 && p.col || row==p.row+1 && p.col)
+                            if(row==p.row+2 && col==p.col || row==p.row+1 && col==p.col)
                             return true;
                             return false;
                         }
                         else
-                        if(row==p.row+1 && p.col)
+                        if(row==p.row+1 && col==p.col)
                         return true;
                         return false;
                        } 
@@ -130,10 +130,6 @@ Texture2D bb = LoadTexture("resources/bb.png");
 Texture2D wb = LoadTexture("resources/wb.png");
 Texture2D wr= LoadTexture("resources/wr.png");
 Texture2D br = LoadTexture("resources/br.png");
-
-
-
-
 
  while(WindowShouldClose()==false)
  {
@@ -255,7 +251,10 @@ case king:
 }
 
 }
+
    }
+if(selected!=-1)
+DrawRectangleLinesEx(Rectangle{margin+piece[selected].col*tile,margin+piece[selected].row*tile ,tile,tile},10,GREEN); 
 
 
 EndDrawing();
