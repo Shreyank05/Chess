@@ -264,9 +264,6 @@ Texture2D br = LoadTexture("resources/br.png");
 
  while(WindowShouldClose()==false)
  {
-//event handeling
-
-//updating positions
 
 bool capture=false;
 if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
@@ -274,12 +271,14 @@ if(IsMouseButtonPressed(MOUSE_LEFT_BUTTON))
 Vector2 pos=GetMousePosition();
 int col=(pos.x-margin)/tile;
 int row=(pos.y-margin)/tile;
+
+
 if(selected==-1)
 {
     for(int i=0;i<32;i++)
     {
 
-    if(piece[i].alive==true && piece[i].row==row && piece[i].col==col && piece[i].colour==flag)
+    if(piece[i].alive==true && piece[i].row==row && piece[i].col==col && piece[i].colour==flag )
     {
         selected=i;
         break;
@@ -322,7 +321,8 @@ else
 }
 //moving
 if(selected!=-1)
-{  
+{ if(row<8 && col<8)
+    {
     if(IsLegal(piece[selected],row,col,piece)==true || capture==true)
     {
         piece[selected].row = row;
@@ -333,6 +333,9 @@ if(selected!=-1)
         flag='w';
     }
     selected = -1;
+   }
+   else 
+   selected=-1;
 }
 }
 }
