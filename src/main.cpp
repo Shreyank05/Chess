@@ -15,6 +15,7 @@ enum piecetype
      int col;
      bool alive;
      char colour;
+     bool firstmove;
      };
 
 bool CanCapture(Piece &prey,Piece &pred)
@@ -49,7 +50,7 @@ bool IsLegal(Piece &p,int row,int col,Piece piece[])
                        if(p.colour=='w')
                        {
                         if(p.row==6)
-                        {
+                        { 
                             if(row==p.row-2 && col==p.col|| row==p.row-1 && col==p.col)
                             return true;
                             return false;
@@ -97,7 +98,7 @@ bool IsLegal(Piece &p,int row,int col,Piece piece[])
                             if(piece[j].row==i && piece[j].col==col)
                             return false;
                         }
-
+                        p.firstmove=false;
                       return true;  
                     }
                 else
@@ -110,7 +111,7 @@ bool IsLegal(Piece &p,int row,int col,Piece piece[])
                             if(piece[j].col==i && piece[j].row==row)
                             return false;
                         }
-
+                        p.firstmove=false;
                       return true;  
                     }
                     return false;
@@ -196,6 +197,85 @@ bool IsLegal(Piece &p,int row,int col,Piece piece[])
                     }
                    return false;
                     } 
+        case king: if(abs(p.row-row)<=1 && abs(p.col-col)<=1)
+                    {
+                    p.firstmove=false;
+                    return true;
+                    }
+                    else
+                    if(p.firstmove==true && p.colour=='w')
+                    {
+                        if(col==p.col+2)
+                        {
+                         for(int i=0;i<32;i++)
+                         if(piece[i].col==p.col+1 && piece[i].row==p.row || piece[i].col==p.col+2 && piece[i].row==p.row )
+                         return false;
+                         else
+                         {
+                            if(piece[15].type==rook && piece[15].firstmove==true)
+                            {
+                            piece[15].col=p.col+1;
+                            p.firstmove=false;
+                            return true;
+                            }
+                            else
+                            return false;
+                         }
+                        }
+                        else if(col==p.col-2)
+                        {
+                         for(int i=0;i<32;i++)
+                         if(piece[i].col==p.col-1 && piece[i].row==p.row || piece[i].col==p.col-2 && piece[i].row==p.row || piece[i].col==p.col-3 && piece[i].row==p.row)
+                         return false;
+                         else
+                         {
+                            if(piece[8].type==rook && piece[8].firstmove==true)
+                            {
+                            piece[8].col=p.col-1;
+                            p.firstmove=false;
+                            return true;
+                            }
+                         }
+                        }
+                        
+
+                    }
+                    else
+                     if(p.firstmove==true && p.colour=='b')
+                    {
+                        if(col==p.col+2)
+                        {
+                         for(int i=0;i<32;i++)
+                         if(piece[i].col==col+1 && piece[i].row==row || piece[i].col==col+2 && piece[i].row==row )
+                         return false;
+                         else
+                         {
+                            if(piece[31].type==rook && piece[31].firstmove==true)
+                         {
+                            piece[31].col=p.col+1;
+                            p.firstmove=false;
+                            return true;
+                         }
+                         }
+                        }
+                        else if(col==p.col-2)
+                        {
+                         for(int i=0;i<32;i++)
+                         if(piece[i].col==col-1 && piece[i].row==row || piece[i].col==col-2 && piece[i].row==row || piece[i].col==col-3 && piece[i].row==row)
+                         return false;
+                         else
+                         {
+                            if(piece[24].type==rook && piece[24].firstmove==true)
+                            {
+                            piece[24].col=p.col-1;
+                            p.firstmove=false;
+                            return true;
+                            }
+                         }
+                        }
+
+                    }
+                    return false;
 
     
 
@@ -218,28 +298,28 @@ int main()
     piece[i]={pawn,6,i,true,'w'};
     }
     //backrank
-    piece[8]={rook,7,0,true,'w'};
+    piece[8]={rook,7,0,true,'w',true};
     piece[9]={horse,7,1,true,'w'};
     piece[10]={bishop,7,2,true,'w'};
     piece[11]={queen,7,3,true,'w'};
-    piece[12]={king,7,4,true,'w'};
+    piece[12]={king,7,4,true,'w',true};
     piece[13]={bishop,7,5,true,'w'};
     piece[14]={horse,7,6,true,'w'};
-    piece[15]={rook,7,7,true,'w'};
+    piece[15]={rook,7,7,true,'w',true};
 
     for(int i=16;i<24;i++)
     {
     piece[i]={pawn,1,i-16,true,'b'};
     }
     //backrank
-    piece[24]={rook,0,0,true,'b'};
+    piece[24]={rook,0,0,true,'b',true};
     piece[25]={horse,0,1,true,'b'};
     piece[26]={bishop,0,2,true,'b'};
     piece[27]={queen,0,3,true,'b'};
-    piece[28]={king,0,4,true,'b'};
+    piece[28]={king,0,4,true,'b',true};
     piece[29]={bishop,0,5,true,'b'};
     piece[30]={horse,0,6,true,'b'};
-    piece[31]={rook,0,7,true,'b'};
+    piece[31]={rook,0,7,true,'b',true};
    
     Color b;
     Color green={20,160,133,255};
