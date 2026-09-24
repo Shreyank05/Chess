@@ -121,7 +121,7 @@ bool IsLegal(Piece &p,int row,int col,Piece piece[])
                      int rdistance=abs(row-p.row);
                      int cdistance=abs(col-p.col);
                      
-                     if(rdistance==cdistance)
+                     if(rdistance==cdistance && rdistance!=0)
                      {
                         int rowinc=row-p.row>0 ? 1 : -1;
                         int colinc=col-p.col>0 ? 1 :-1;
@@ -284,7 +284,89 @@ bool IsLegal(Piece &p,int row,int col,Piece piece[])
     }
 }
      
-     
+ bool IsCheck(Piece piece[],char x)
+ {  int krow;
+    int kcol;
+    int idx;
+for(int i=0;i<32;i++)
+ if(piece[i].type==king && piece[i].colour==x && piece[i].alive==true)
+ {
+    idx=i;
+    krow=piece[i].row;
+    kcol=piece[i].col;
+ }
+ for(int i=0;i<32;i++)
+ {
+    if(piece[i].colour!=x && piece[i].alive==true)
+    {
+        if(piece[i].type==pawn && CanCapture(piece[idx],piece[i]))
+        return true;
+        else
+        {
+            if(IsLegal(piece[i],krow,kcol,piece)==true)
+            return true;
+        }
+    
+        
+         
+    }
+ }
+ return false;
+ }  
+
+bool IsCheckmate(Piece piece[],char x)
+{
+    if(IsCheck(piece,x)==false)
+    return false;
+    int tempdead;
+    bool captured;
+    for(int i=0;i<32;i++)
+    {
+        if(piece[i].alive==true && piece[i].colour==x)
+        {
+            for(int row=0;row<8;row++)
+            for(int col=0;col<8;col++)
+            {
+                if(IsLegal(piece[i],row,col,piece)==true)
+                {
+                     int tempr= piece[i].row;
+                     int tempc=piece[i].col;
+                     for(int j=0;j<32;j++)
+                     {
+                        if(piece[j].row==row && piece[j].col==col && piece[j].colour!=x )
+                        {
+                            piece[j].alive=false;
+                            tempdead=j;
+                            captured=true;
+                        }
+                     }
+                     piece[i].row = row;
+                     piece[i].col = col;
+                    if(IsCheck(piece,x)==false)
+                        {
+                    
+                        piece[i].row = tempr;
+                        piece[i].col = tempc;
+                        if(captured==true)
+                        { 
+                        piece[tempdead].alive=true;
+                        captured=false;
+                        }
+                        return false;
+            }
+            else
+                {
+                   piece[i].row = tempr;
+                   piece[i].col = tempc ;
+                }
+
+                }
+            }
+        }
+    }
+    return true;
+}
+   
 int main()
 
 {int x,y; 
@@ -327,6 +409,7 @@ int main()
  SetTargetFPS(60);
 
  //gameloop
+ bool mate=false;int mateidx;
  int selected=-1;
 char flag='w';
 Texture2D wp = LoadTexture("resources/wp.png");
@@ -353,7 +436,7 @@ int col=(pos.x-margin)/tile;
 int row=(pos.y-margin)/tile;
 
 
-if(selected==-1)
+if(selected==-1 && mate!=true)
 {
     for(int i=0;i<32;i++)
     {
@@ -389,8 +472,9 @@ else
         selected=-1;
         }
         else
-        if(IsLegal(piece[selected],piece[i].row,piece[i].col,piece)==true)
-        {piece[i].alive=false;
+        if(IsLegal(piece[selected],piece[i].row,piece[i].col,piece)==true && IsCheck(piece,piece[selected].colour)==false)
+        {
+            piece[i].alive=false;
             capture=true;
         }
         else
@@ -400,17 +484,47 @@ else
     }
 }
 //moving
+
 if(selected!=-1)
-{ if(row<8 && col<8)
+{ 
+    if(row<8 && col<8)
     {
     if(IsLegal(piece[selected],row,col,piece)==true || capture==true)
     {
+        bool MoveSuccessful=true;
+        int tempr= piece[selected].row;
+        int tempc=piece[selected].col;
         piece[selected].row = row;
         piece[selected].col = col;
+          if(IsCheck(piece,flag)==true)
+            {
+            
+              MoveSuccessful=false;
+              piece[selected].row = tempr;
+              piece[selected].col = tempc;
+              if(IsCheckmate(piece,flag)==true)
+                mate=true;
+            }
+
+        if(MoveSuccessful==true)
+        {
         if(piece[selected].colour=='w')
         flag='b';
         else 
         flag='w';
+        if(IsCheckmate(piece,flag)==true)
+              {  mate=true;
+                    for(int i=0;i<32;i++)
+                    {
+                    if(piece[i].type==king && piece[i].colour==flag && piece[i].alive==true)
+                      {
+                        mateidx=i;
+                        break;
+                      }
+                    }
+
+              }
+        }
     }
     selected = -1;
    }
@@ -481,6 +595,8 @@ case king:
    }
 if(selected!=-1)
 DrawRectangleLinesEx(Rectangle{margin+piece[selected].col*tile,margin+piece[selected].row*tile ,tile,tile},10,GREEN); 
+if(mate==true)
+DrawRectangleLinesEx(Rectangle{margin+piece[mateidx].col*tile,margin+piece[mateidx].row*tile ,tile,tile},10,RED); 
 
 
 EndDrawing();
