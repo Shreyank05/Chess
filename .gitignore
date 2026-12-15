@@ -1,3 +1,9 @@
 *.exe
 *.dsym
 main
+graffiti style chess pieces/
+temp/
+/wp
+lib/
+.vscode/
+*.code-workspace
